@@ -34,8 +34,8 @@ API reactiva para gestionar franquicias, sucursales y productos. Fue desarrollad
 1. Clona el repositorio y entra a la carpeta del proyecto:
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
-cd franquicias
+git clone [https://github.com/edwinpulido/pruebaAccentureFranquicias](https://github.com/edwinpulido/pruebaAccentureFranquicias)
+cd pruebaAccentureFranquicias
 ```
 
 2. (Opcional) Crea un archivo `.env` en la raíz del proyecto para personalizar los valores. Si no lo creas, se usan los valores por defecto:
@@ -58,15 +58,15 @@ Esto inicia:
 - **PostgreSQL** en el puerto `5432` (o el definido en `DB_PORT`).
 - **API** en `http://localhost:8080` (o el puerto definido en `SERVER_PORT`).
 
-La base de datos se crea automáticamente con el script `init.sql`.
+El script `init.sql` inicializa el esquema al crear por primera vez el volumen de datos de PostgreSQL (`franquicias_pgdata`). Si modificas `init.sql` después, recrea el volumen con `docker compose down -v` antes de volver a levantar.
 
-4. Para detener la aplicación:
+4. Para detener la aplicación (conservando los datos en el volumen):
 
 ```bash
 docker compose down
 ```
 
-Si también quieres borrar los datos de la base de datos:
+Si quieres detener y **borrar todos los datos** de la base de datos:
 
 ```bash
 docker compose down -v
@@ -88,7 +88,7 @@ docker compose down -v
 4. Ejecuta la aplicación:
 
 En Windows:
-```bash
+```powershell
 gradlew.bat bootRun
 ```
 
@@ -104,10 +104,18 @@ La API quedará disponible en `http://localhost:8080`.
 
 Ejemplo rápido (crear una franquicia):
 
+En Linux/Mac o Bash:
 ```bash
 curl -X POST http://localhost:8080/api/v1/franchise \
   -H "Content-Type: application/json" \
-  -d "{\"name\":\"Mi Franquicia\"}"
+  -d '{"name":"Mi Franquicia"}'
+```
+
+En Windows PowerShell:
+```powershell
+Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/v1/franchise" `
+  -ContentType "application/json" `
+  -Body '{"name":"Mi Franquicia"}'
 ```
 
 ## Endpoints principales
@@ -153,7 +161,7 @@ Actualizar stock:
 
 ## Ejecutar pruebas
 En Windows:
-```bash
+```powershell
 gradlew.bat test
 ```
 
@@ -178,11 +186,11 @@ terraform plan
 terraform apply
 ```
 
-Al finalizar, Terraform entrega salidas como `db_host`, `db_port` y `db_name`, que puedes usar como variables de entorno de la aplicación.
+Al finalizar, Terraform entrega salidas como `db_host`, `db_port` y `db_name`. Ten en cuenta que la instancia RDS se configura en red privada (`publicly_accessible = false`), por lo que para ejecución local directa desde tu equipo se recomienda usar PostgreSQL con Docker o en local.
 
 ## Estructura del proyecto
 ```text
-franquicias/
+pruebaAccentureFranquicias/
 ├── src/main/java/com/prueba/franquicisas/
 │   ├── controller/   # Endpoints de la API
 │   ├── service/      # Lógica de negocio
