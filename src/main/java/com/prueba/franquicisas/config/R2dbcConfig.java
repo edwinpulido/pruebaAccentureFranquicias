@@ -15,18 +15,35 @@ import java.util.List;
 
 @Configuration
 @EnableR2dbcAuditing
+/** Configuración de R2DBC, transacciones reactivas y auditoría del sistema. */
 public class R2dbcConfig {
 
+    /**
+     * Configura las conversiones personalizadas de R2DBC para PostgreSQL.
+     *
+     * @return conversiones configuradas
+     */
     @Bean
     public R2dbcCustomConversions r2dbcCustomConversions() {
         return R2dbcCustomConversions.of(PostgresDialect.INSTANCE, List.of());
     }
 
+    /**
+     * Registra el administrador de transacciones reactivo.
+     *
+     * @param connectionFactory fábrica reactiva de conexiones
+     * @return administrador de transacciones
+     */
     @Bean
     public ReactiveTransactionManager transactionManager(ConnectionFactory connectionFactory) {
         return new R2dbcTransactionManager(connectionFactory);
     }
 
+    /**
+     * Define el usuario utilizado por la auditoría de R2DBC.
+     *
+     * @return proveedor reactivo del usuario actual
+     */
     @Bean
     public ReactiveAuditorAware<String> auditorAware() {
         return () -> Mono.just("system");

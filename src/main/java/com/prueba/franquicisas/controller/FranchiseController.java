@@ -18,18 +18,31 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Controlador para crear franquicias
+ * Controlador REST para manejar operaciones relacionadas con franquicias.
  */
 @RestController
 @RequestMapping(value = "/api/v1/franchise")
 @RequiredArgsConstructor
 @Validated
-@Tag(name = "Franchise Controller", description = "Controlador para crear franquicias")
+@Tag(name = "Franchise Controller", description = "Controlador REST para manejar operaciones relacionadas con franquicias")
 public class FranchiseController {
 
+    /**
+     * Servicio para manejar la lógica relacionada con franquicias
+     */
     private final FranchiseService franchiseService;
+
+    /**
+     * Servicio para manejar la lógica relacionada con productos
+     */
     private final ProductService productService;
 
+    /**
+     * Endpoint para obtener el stock de productos por franquicia
+     *
+     * @param franchiseId ID de la franquicia
+     * @return Flux de ProductStockResponseDto con el stock de productos
+     */
     @GetMapping(path = "/{franchiseId}/products/stock", produces = "application/json")
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Obtiene el stock de productos por franquicia", description = "Este endpoint permite obtener el stock de productos asociados a una franquicia específica")
@@ -38,6 +51,12 @@ public class FranchiseController {
         return productService.getStockProductsByFranchise(franchiseId);
     }
 
+    /**
+     * Endpoint para crear una nueva franquicia
+     *
+     * @param request DTO con los datos de la franquicia a crear
+     * @return Mono de FranchiseResponseDto con los datos de la franquicia creada
+     */
     @PostMapping(consumes = "application/json", produces = "application/json")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Crea una nueva franquicia", description = "Este endpoint permite crear una nueva franquicia en el sistema")
@@ -46,6 +65,12 @@ public class FranchiseController {
         return franchiseService.create(request);
     }
 
+    /**
+     * Endpoint para actualizar una franquicia existente
+     * @param id ID de la franquicia a actualizar
+     * @param request DTO con los datos de la franquicia a actualizar
+     * @return Mono de FranchiseResponseDto con los datos de la franquicia actualizada
+     */
     @PutMapping(path = "/{id}", consumes = "application/json", produces = "application/json")
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Actualiza una franquicia existente", description = "Este endpoint permite actualizar una franquicia existente en el sistema")

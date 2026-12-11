@@ -12,10 +12,19 @@ import org.springframework.web.bind.support.WebExchangeBindException;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Convierte las excepciones de la API en respuestas HTTP estructuradas.
+ */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /**
+     * Maneja las solicitudes de recursos no encontrados.
+     *
+     * @param ex excepción que contiene el detalle del recurso faltante
+     * @return respuesta HTTP 404 con la información del error
+     */
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponseDto> handleNotFound(ResourceNotFoundException ex) {
         String details = ex.getMessage() != null ? ex.getMessage() : "Recurso no encontrado";
@@ -29,6 +38,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
     }
 
+    /**
+     * Maneja errores de validación del cuerpo de una solicitud WebFlux.
+     *
+     * @param ex excepción que contiene los campos y mensajes de validación
+     * @return respuesta HTTP 400 con el detalle de los campos inválidos
+     */
     @ExceptionHandler(WebExchangeBindException.class)
     public ResponseEntity<ErrorResponseDto> handleValidationException(WebExchangeBindException ex) {
         List<String> errorDetails = ex.getFieldErrors().stream()
@@ -48,6 +63,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(body);
     }
 
+    /**
+     * Maneja las restricciones en parámetros de la solicitud.
+     *
+     * @param ex excepción que contiene las restricciones incumplidas
+     * @return respuesta HTTP 400 con los detalles de las violaciones
+     */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ErrorResponseDto> handleContraintViolation(ConstraintViolationException ex) {
         List<String> errorDetails = ex.getConstraintViolations().stream()
@@ -63,6 +84,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(body);
     }
 
+    /**
+     * Maneja operaciones válidas que no pueden ejecutarse.
+     *
+     * @param ex excepción que describe el conflicto u operación inválida
+     * @return respuesta HTTP 409 con el motivo del conflicto
+     */
     @ExceptionHandler(InvalidOperationException.class)
     public ResponseEntity<ErrorResponseDto> handleInvalidOperation(InvalidOperationException ex) {
         String details = ex.getMessage() != null ? ex.getMessage() : "Operación inválida";
@@ -76,6 +103,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
     }
 
+    /**
+     * Maneja cualquier excepción no controlada por un manejador específico.
+     *
+     * @param ex excepción no controlada
+     * @return respuesta HTTP 500 con un mensaje general
+     */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDto> handleGenericException(Exception ex) {
         log.error("Error no controlado en el servicio: ", ex);

@@ -8,6 +8,9 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.data.repository.reactive.ReactiveCrudRepository;
 import reactor.core.publisher.Flux;
 
+/**
+ * Repositorio para operaciones de persistencia de los productos
+ */
 public interface ProductRepository extends ReactiveCrudRepository<Product, Long> {
 
     @Query("""
@@ -22,5 +25,11 @@ public interface ProductRepository extends ReactiveCrudRepository<Product, Long>
             WHERE b.franchise_id = :franchiseId
             ORDER BY b.id, p.stock DESC, p.id ASC
             """)
+    /**
+     * Consulta el producto con mayor stock de cada sucursal de una franquicia.
+     *
+     * @param franchiseId identificador de la franquicia
+     * @return flujo reactivo de productos y sucursales
+     */
     Flux<ProductStockResponseDto> stockProductsByFranchiseId(@Param("franchiseId") Long franchiseId);
 }

@@ -10,13 +10,30 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
+/**
+ * Servicio con la lógica de negocio para crear y actualizar sucursales.
+ */
 @Service
 @RequiredArgsConstructor
 public class BranchService {
 
+    /**
+     * Interface del Repositorio de las sucursales
+     */
     private final BranchRepository branchRepository;
+
+    /**
+     * Interface del repositorio de las franquicias
+     */
     private final FranchiseRepository franchiseRepository;
 
+    /**
+     * Lógica para la creación de una sucursal asociada a una franquicia existente.
+     *
+     * @param franchiseId identificador de la franquicia
+     * @param request datos de la sucursal
+     * @return sucursal creada
+     */
     public Mono<BranchResponseDto> create(Long franchiseId, BranchRequestDto request){
         return franchiseRepository.findById(franchiseId)
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Franquicia no encontrada " + franchiseId)))
@@ -30,6 +47,13 @@ public class BranchService {
                 .map(this::toResponseDto);
     }
 
+    /**
+     * Logica para actualizar el nombre de una sucursal existente.
+     *
+     * @param branchId identificador de la sucursal
+     * @param request datos con el nuevo nombre
+     * @return sucursal actualizada
+     */
     public Mono<BranchResponseDto> update(Long branchId, BranchRequestDto request) {
         return branchRepository.findById(branchId)
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Sucursal no encontrada " + branchId)))
@@ -40,6 +64,11 @@ public class BranchService {
                 .map(this::toResponseDto);
     }
 
+    /**
+     * Lógica para transformar el objeto de salida del api para una sucursal
+     * @param savedBranch sucursal guardada en la db
+     * @return datos de respuesta de la sucursal
+     */
     private BranchResponseDto toResponseDto(Branch savedBranch) {
         return BranchResponseDto.builder()
                 .id(savedBranch.getId())
